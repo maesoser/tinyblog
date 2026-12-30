@@ -1,4 +1,4 @@
-import type { PostWithTags, SiteConfig } from '../types.js';
+import type { PostWithTags, SiteConfig, WishlistItemRow } from '../types.js';
 
 // ── Social link SVG icons ──────────────────────────────────────────────────
 
@@ -70,17 +70,9 @@ export function publicShell(opts: {
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="${escHtml(blogName)} RSS Feed" href="/rss" />
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-  <link rel="stylesheet" href="/style.css" />
-  <script>
-    // Dark mode: apply before paint to avoid flash
-    (function(){
-      const stored = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (stored === 'dark' || (!stored && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      }
-    })();
-  </script>
+  <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/figtree.css" />
+  <link rel="stylesheet" href="/site.css" />
 </head>
 <body${bodyClass ? ` class="${escHtml(bodyClass)}"` : ''}>
   <div class="site-wrapper">
@@ -94,7 +86,7 @@ export function publicShell(opts: {
       ${customFooter || defaultFooter()}
     </footer>
   </div>
-  ${themeToggleScript()}
+  <script src="/site.js" defer></script>
 </body>
 </html>`;
 }
@@ -125,16 +117,9 @@ export function defaultHeader(blogName: string, showAdmin = true): string {
       <nav class="header-nav">
         <a href="/posts" class="header-nav-link">Posts</a>
         <a href="/about" class="header-nav-link">About</a>
+        <a href="/wishlist" class="header-nav-link">Wishlist</a>
         ${showAdmin ? '<a href="/admin/" class="header-nav-admin">Admin</a>' : ''}
       </nav>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-        <svg class="icon-sun" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-        </svg>
-        <svg class="icon-moon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
-        </svg>
-      </button>
     </div>`;
 }
 
@@ -180,17 +165,14 @@ export function renderPostList(
   const items = posts
     .map(
       (p) => /* html */ `
-      <article class="post-card">
-        <div class="post-card-meta">
-          <time datetime="${p.published_at ?? p.created_at}">${formatDate(p.published_at ?? p.created_at)}</time>
-          <span class="sep">·</span>
-          <span>${escHtml(p.author)}</span>
-          ${p.tags.length ? `<span class="sep">·</span>${p.tags.map((t) => `<a href="/tags/${encodeURIComponent(t)}" class="tag">${escHtml(t)}</a>`).join('')}` : ''}
+      <article class="post-row">
+        <time datetime="${p.published_at ?? p.created_at}">${formatDateShort(p.published_at ?? p.created_at)}</time>
+        <div>
+          <h2 class="post-row-title"><a href="/posts/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></h2>
+          ${p.excerpt ? `<p class="post-row-excerpt">${escHtml(p.excerpt)}</p>` : ''}
+          ${p.tags.length ? `<div class="post-row-tags">${p.tags.map((t) => `<a href="/tags/${encodeURIComponent(t)}" class="tag">${escHtml(t)}</a>`).join('')}</div>` : ''}
         </div>
-        <h2 class="post-card-title">
-          <a href="/posts/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a>
-        </h2>
-        ${p.excerpt ? `<p class="post-card-excerpt">${escHtml(p.excerpt)}</p>` : ''}
+        <span class="go" aria-hidden="true">&rarr;</span>
       </article>`,
     )
     .join('\n');
@@ -219,11 +201,65 @@ export function renderPostList(
 
 // ── Homepage (landing page) ────────────────────────────────────────────────
 
+/** Short facts shown beside the About text on the homepage. */
+const HOME_FACTS: Array<{ title: string; detail: string }> = [
+  { title: 'Principal Solutions Architect', detail: 'Cloudflare' },
+  { title: 'Lisbon', detail: 'After six years in London' },
+];
+
+/** "Idealistic Thoughts" → "Idealistic thoughts" */
+function sentenceCase(text: string): string {
+  const t = text.trim().toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Splits a phrase into two headline lines: everything but the last word, then the last word. */
+function headlineLines(text: string): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return words;
+  return [words.slice(0, -1).join(' '), words[words.length - 1]];
+}
+
+function renderHeadlineLines(lines: string[], animated: boolean): string {
+  return lines
+    .map((l, i) => `<span class="ln"><span${animated ? ` style="--i:${i}"` : ''}>${escHtml(l)}</span></span>`)
+    .join('');
+}
+
 /**
- * Renders the redesigned landing page: hero (name + tagline + social links),
- * about section (pre-rendered HTML from R2), and the last 3 published posts.
+ * Pulls the pieces of the homepage out of the pre-rendered About HTML:
+ * the first sentence becomes the intro, a paragraph that is only italic text
+ * becomes the pull quote, and everything else stays as the About text.
+ * @param aboutHtml Pre-rendered HTML from templates/about.html
+ */
+function splitAbout(aboutHtml: string): { intro: string; quote: string; text: string } {
+  let html = aboutHtml;
+  let quote = '';
+  const quoteMatch = html.match(/<p>\s*<em>([\s\S]*?)<\/em>\s*<\/p>/);
+  if (quoteMatch) {
+    quote = quoteMatch[1].replace(/<[^>]+>/g, '').trim();
+    html = html.replace(quoteMatch[0], '');
+  }
+
+  let intro = '';
+  const firstP = html.match(/<p>([\s\S]*?)<\/p>/);
+  if (firstP) {
+    const sentence = firstP[1].match(/^([\s\S]*?[.!?])\s+([\s\S]+)$/);
+    if (sentence) {
+      intro = sentence[1].replace(/<[^>]+>/g, '').trim();
+      html = html.replace(firstP[0], `<p>${sentence[2]}</p>`);
+    } else {
+      intro = firstP[1].replace(/<[^>]+>/g, '').trim();
+      html = html.replace(firstP[0], '');
+    }
+  }
+  return { intro, quote, text: html.trim() };
+}
+
+/**
+ * Renders the landing page: ribbon hero, intro, About, recent posts and social links.
  * @param siteConfig  Site configuration including social link URLs
- * @param aboutHtml   Pre-rendered HTML from templates/about.html (empty string → omit section)
+ * @param aboutHtml   Pre-rendered HTML from templates/about.html (empty string → omit About)
  * @param recentPosts Up to 3 most-recent published posts
  */
 export function renderHomepage(
@@ -231,33 +267,53 @@ export function renderHomepage(
   aboutHtml: string,
   recentPosts: PostWithTags[],
 ): string {
-  // ── Social links row ──────────────────────────────────────────────────────
-  const socialEntries: Array<{ key: string; href: string }> = [
-    { key: 'rss',      href: siteConfig.social_rss      || '/rss' },
-    { key: 'linkedin', href: siteConfig.social_linkedin },
-    { key: 'github',   href: siteConfig.social_github },
-    { key: 'bluesky',  href: siteConfig.social_bluesky },
-    { key: 'x',        href: siteConfig.social_x },
-  ];
+  // ── Hero: tagline "A & B" → headline "A", lens "B" ────────────────────────
+  const [headPart, lensPart] = (siteConfig.blog_tagline || siteConfig.blog_name).split(/\s+&\s+/);
+  const headLines = headlineLines(sentenceCase(headPart));
+  const lensLines = lensPart ? headlineLines(sentenceCase(lensPart)) : [];
 
-  // RSS always shows (falls back to /rss); others only show if configured
-  const socialLinks = socialEntries
-    .filter((e) => e.key === 'rss' || e.href)
-    .map(
-      (e) => /* html */ `
-      <a href="${escHtml(e.href)}" class="home-social-link"${e.key !== 'rss' ? ' target="_blank" rel="noopener noreferrer"' : ''} aria-label="${SOCIAL_LABELS[e.key]}">
-        ${SOCIAL_ICONS[e.key]}
-        <span>${SOCIAL_LABELS[e.key]}</span>
-      </a>`,
-    )
+  const hero = /* html */ `
+    <section class="hero play" id="hero">
+      <canvas class="ribbon" aria-hidden="true" data-center="0.73" data-half="0.25" data-amp="0.06" data-center-wide="0.70" data-half-wide="0.28"></canvas>
+      <div class="hero-copy">
+        <div class="wrap">
+          <div class="hero-copy-inner">
+            <h1 class="hero-h1">${renderHeadlineLines(headLines, true)}</h1>
+            ${lensLines.length ? `<div class="hero-lens" aria-hidden="true"><div class="hero-h1">${renderHeadlineLines(lensLines, false)}</div></div><div class="hero-lens-ring" aria-hidden="true"></div>` : ''}
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  // ── Intro + About ─────────────────────────────────────────────────────────
+  const about = aboutHtml ? splitAbout(aboutHtml) : { intro: '', quote: '', text: '' };
+
+  const intro = /* html */ `
+    <div class="wrap home-intro">
+      <p class="home-sub">${escHtml(about.intro || siteConfig.blog_tagline)}</p>
+      <div class="home-cta">
+        <a class="btn btn-primary" href="/posts">Read the writing</a>
+        <a class="btn btn-ghost" href="${escHtml(siteConfig.social_rss || '/rss')}">Follow by RSS</a>
+      </div>
+    </div>`;
+
+  const facts = HOME_FACTS
+    .map((f) => `<div class="home-fact"><b>${escHtml(f.title)}</b><span>${escHtml(f.detail)}</span></div>`)
     .join('');
 
-  // ── About section ─────────────────────────────────────────────────────────
-  const aboutSection = aboutHtml
+  const aboutSection = about.text
     ? /* html */ `
-    <section class="home-about">
-      <div class="home-about-content prose">
-        ${aboutHtml}
+    <section class="wrap">
+      <div class="home-about">
+        <div class="home-about-grid">
+          <div class="home-about-side">
+            ${about.quote ? `<p class="home-about-quote">${escHtml(about.quote)}</p>` : ''}
+            ${facts}
+          </div>
+          <div class="home-about-text prose">
+            ${about.text}
+          </div>
+        </div>
       </div>
     </section>`
     : '';
@@ -266,34 +322,104 @@ export function renderHomepage(
   const postItems = recentPosts
     .map(
       (p) => /* html */ `
-      <div class="home-post-row">
-        <time class="home-post-date" datetime="${p.published_at ?? p.created_at}">${formatDateShort(p.published_at ?? p.created_at)}</time>
-        <h2 class="home-post-title">
-          <a href="/posts/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a>
-        </h2>
-      </div>`,
+        <a class="home-row" href="/posts/${encodeURIComponent(p.slug)}">
+          <time datetime="${p.published_at ?? p.created_at}">${formatDateShort(p.published_at ?? p.created_at)}</time>
+          <span class="t">${escHtml(p.title)}</span>
+          <span class="go" aria-hidden="true">&rarr;</span>
+        </a>`,
     )
     .join('\n');
 
   const postsSection = /* html */ `
-    <section class="home-posts">
-      <h2 class="home-posts-heading">Recent writing</h2>
-      <div class="home-post-list">
-        ${postItems || '<p class="empty-state">No posts yet. Check back soon!</p>'}
+    <section class="wrap">
+      <div class="home-posts">
+        <h2 class="home-posts-heading">Recent writing</h2>
+        <div class="home-post-list">
+          ${postItems || '<p class="empty-state">No posts yet. Check back soon!</p>'}
+        </div>
+        <a href="/posts" class="home-view-all link">View all posts &rarr;</a>
       </div>
-      <a href="/posts" class="home-view-all">View all posts &rarr;</a>
     </section>`;
 
+  // ── Social links (RSS always shows; others only if configured) ────────────
+  const socialEntries: Array<{ key: string; href: string }> = [
+    { key: 'rss',      href: siteConfig.social_rss      || '/rss' },
+    { key: 'linkedin', href: siteConfig.social_linkedin },
+    { key: 'github',   href: siteConfig.social_github },
+    { key: 'bluesky',  href: siteConfig.social_bluesky },
+    { key: 'x',        href: siteConfig.social_x },
+  ];
+  const socialLinks = socialEntries
+    .filter((e) => e.key === 'rss' || e.href)
+    .map(
+      (e) => /* html */ `
+        <li><a href="${escHtml(e.href)}" class="home-social-link"${e.key !== 'rss' ? ' target="_blank" rel="noopener noreferrer"' : ''} aria-label="${SOCIAL_LABELS[e.key]}">
+          ${SOCIAL_ICONS[e.key]}
+          <span>${SOCIAL_LABELS[e.key]}</span>
+        </a></li>`,
+    )
+    .join('');
+
+  const social = /* html */ `
+    <section class="wrap">
+      <div class="home-social">
+        <ul class="home-social-links" aria-label="Social links">${socialLinks}</ul>
+      </div>
+    </section>`;
+
+  return `${hero}${intro}${aboutSection}${postsSection}${social}`;
+}
+
+// ── Not found ───────────────────────────────────────────────────────────────
+
+/**
+ * Renders the 404 page: a dark room with a flashlight. The latest posts are
+ * only visible inside the light that follows the pointer (see notfound.js).
+ * The real links are always in the page, so keyboards and screen readers work,
+ * and the page starts "lit" so it still reads without JavaScript.
+ * @param path        The path that was not found
+ * @param recentPosts Up to 3 most-recent published posts
+ */
+export function renderNotFoundPage(path: string, recentPosts: PostWithTags[]): string {
+  const shown = path.length > 60 ? `${path.slice(0, 57)}…` : path;
+  const rows = (tag: 'a' | 'div') => recentPosts
+    .map(
+      (p, i) => /* html */ `
+        <${tag} class="home-row" data-i="${i}"${tag === 'a' ? ` href="/posts/${encodeURIComponent(p.slug)}"` : ''}>
+          <time datetime="${p.published_at ?? p.created_at}">${formatDateShort(p.published_at ?? p.created_at)}</time>
+          <span class="t">${escHtml(p.title)}</span>
+          <span class="go" aria-hidden="true">&rarr;</span>
+        </${tag}>`,
+    )
+    .join('');
+
+  const stage = recentPosts.length
+    ? /* html */ `
+      <div class="nf-stage" id="nf-stage">
+        <div class="nf-real">
+          <h2 class="home-posts-heading">Maybe you were looking for</h2>
+          ${rows('a')}
+        </div>
+        <div class="nf-copy" aria-hidden="true">
+          <h2 class="home-posts-heading">Maybe you were looking for</h2>
+          ${rows('div')}
+        </div>
+      </div>`
+    : '';
+
   return /* html */ `
-    <div class="home-hero">
-      <h1 class="home-blog-name">${escHtml(siteConfig.blog_name)}</h1>
-      <p class="home-tagline">${escHtml(siteConfig.blog_tagline)}</p>
-      <nav class="home-social-links" aria-label="Social links">
-        ${socialLinks}
-      </nav>
-    </div>
-    ${aboutSection}
-    ${postsSection}`;
+    <section class="wrap nf lit play" id="nf">
+      <h1 class="hero-h1">${renderHeadlineLines(headlineLines('Page not found'), true)}</h1>
+      <p class="home-sub">Nothing lives at <code>${escHtml(shown)}</code>. <span class="nf-hint">It's dark in here. Move the light.</span></p>
+      <div class="home-cta">
+        <a class="btn btn-primary" href="/">Back home</a>
+        <a class="btn btn-ghost" href="/posts">Read the writing</a>
+      </div>
+      ${stage}
+      <div class="nf-light" aria-hidden="true"></div>
+    </section>
+    <script>if (matchMedia('(hover: hover) and (pointer: fine)').matches || !matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('nf').classList.remove('lit');</script>
+    <script src="/notfound.js" defer></script>`;
 }
 
 // ── Single post ────────────────────────────────────────────────────────────
@@ -323,6 +449,44 @@ export function renderPostPage(post: PostWithTags, bodyHtml: string): string {
     </article>`;
 }
 
+// ── Wishlist ───────────────────────────────────────────────────────────────
+
+/**
+ * Renders the public wishlist page: a plain list of product titles linking
+ * out to their store pages, with an optional note under each.
+ * @param items Wishlist items, newest first
+ */
+export function renderWishlistPage(items: WishlistItemRow[]): string {
+  const rows = items
+    .map(
+      (item) => {
+        let host = '';
+        try {
+          host = new URL(item.url).hostname.replace(/^www\./, '');
+        } catch {
+          host = '';
+        }
+        return /* html */ `
+      <li class="wishlist-item">
+        <a href="${escHtml(item.url)}" class="wishlist-item-title" target="_blank" rel="noopener noreferrer nofollow">${escHtml(item.title)}</a>
+        ${host ? `<span class="wishlist-item-host">${escHtml(host)}</span>` : ''}
+        ${item.note ? `<p class="wishlist-item-note">${escHtml(item.note)}</p>` : ''}
+      </li>`;
+      },
+    )
+    .join('\n');
+
+  return /* html */ `
+    <article class="post container">
+      <header class="post-header">
+        <h1 class="post-title">Wishlist</h1>
+      </header>
+      ${items.length
+        ? `<ul class="wishlist-list">${rows}</ul>`
+        : '<p class="empty-state">Nothing on the list right now.</p>'}
+    </article>`;
+}
+
 // ── Utilities ──────────────────────────────────────────────────────────────
 
 /**
@@ -333,19 +497,6 @@ export function renderPostPage(post: PostWithTags, bodyHtml: string): string {
 function readingTime(html: string): number {
   const words = html.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
-}
-
-function themeToggleScript(): string {
-  return /* html */ `<script>
-    (function(){
-      const btn = document.getElementById('themeToggle');
-      if (!btn) return;
-      btn.addEventListener('click', function(){
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      });
-    })();
-  </script>`;
 }
 
 export function escHtml(str: string): string {

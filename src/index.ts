@@ -3,7 +3,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { jwtVerify } from 'jose';
 import type { Env } from './types.js';
-import { publicRouter } from './routes/public.js';
+import { publicRouter, notFoundResponse } from './routes/public.js';
 import { apiRouter, getJwks } from './routes/api.js';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -94,7 +94,8 @@ app.route('/', publicRouter);
 // ── 404 fallback ───────────────────────────────────────────────────────────
 
 app.notFound((c) => {
-  return c.text('Not found', 404);
+  if (new URL(c.req.url).pathname.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);
+  return notFoundResponse(c);
 });
 
 // ── Error handler ──────────────────────────────────────────────────────────

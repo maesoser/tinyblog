@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tinyblog — Wishlist</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/figtree.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="/admin/" class="admin-logo" id="sidebarLogo">tinyblog</a>
+    <nav class="admin-nav">
+      <a href="/admin/" class="admin-nav-link" aria-label="Posts">
+        <!-- lucide: layout-list -->
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="M13 5h8M13 9h5M3 15h18M3 19h18"/></svg>
+        <span class="nav-label">Posts</span>
+      </a>
+      <a href="/admin/editor.html" class="admin-nav-link" aria-label="New Post">
+        <!-- lucide: square-pen -->
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+        <span class="nav-label">New Post</span>
+      </a>
+      <a href="/admin/wishlist.html" class="admin-nav-link active" aria-label="Wishlist">
+        <!-- lucide: gift -->
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+        <span class="nav-label">Wishlist</span>
+      </a>
+      <a href="/admin/settings.html" class="admin-nav-link" aria-label="Settings">
+        <!-- lucide: settings -->
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="nav-label">Settings</span>
+      </a>
+      <a href="/" class="admin-nav-link" target="_blank" aria-label="View Blog">
+        <!-- lucide: external-link -->
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span class="nav-label">View Blog</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-bottom-nav" aria-label="Admin navigation">
+    <a href="/admin/" class="mobile-nav-item" aria-label="Posts">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="M13 5h8M13 9h5M3 15h18M3 19h18"/></svg>
+      <span>Posts</span>
+    </a>
+    <a href="/admin/editor.html" class="mobile-nav-item" aria-label="New Post">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+      <span>New</span>
+    </a>
+    <a href="/admin/wishlist.html" class="mobile-nav-item active" aria-label="Wishlist">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+      <span>Wishlist</span>
+    </a>
+    <a href="/admin/settings.html" class="mobile-nav-item" aria-label="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Settings</span>
+    </a>
+    <a href="/" class="mobile-nav-item" target="_blank" aria-label="View Blog">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      <span>Blog</span>
+    </a>
+  </nav>
+
+  <!-- Main content -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1 class="admin-page-title">Wishlist</h1>
+      <a href="/wishlist" target="_blank" class="btn btn-sm btn-outline">View page ↗</a>
+    </div>
+
+    <!-- Add / edit form -->
+    <div class="admin-card">
+      <h2 class="card-section-title" id="formTitle">Add item</h2>
+      <form id="itemForm" autocomplete="off">
+        <div class="form-row two-col">
+          <div>
+            <label class="form-label" for="titleInput">Title <span class="required">*</span></label>
+            <input class="form-input" id="titleInput" type="text" placeholder="Mechanical keyboard" required />
+          </div>
+          <div>
+            <label class="form-label" for="urlInput">Link <span class="required">*</span></label>
+            <input class="form-input" id="urlInput" type="url" placeholder="https://store.example.com/product" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="noteInput">Note <span class="form-hint">(optional)</span></label>
+          <input class="form-input" id="noteInput" type="text" placeholder="Why you want it, preferred colour, size…" />
+        </div>
+        <div class="form-row" style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Add to wishlist</button>
+          <button type="button" class="btn btn-outline" id="cancelEditBtn" hidden>Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Items table -->
+    <div class="admin-card" id="itemsContainer">
+      <p class="loading-text">Loading wishlist…</p>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- Cloudflare Access error modal -->
+<div class="modal-backdrop" id="accessErrorModal" hidden>
+  <div class="modal">
+    <h2 class="modal-title">Access Denied</h2>
+    <p class="modal-body" id="accessErrorMsg"></p>
+  </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal-backdrop" id="deleteModal" hidden>
+  <div class="modal">
+    <h2 class="modal-title">Remove item?</h2>
+    <p class="modal-body">This item will be removed from your wishlist.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="cancelDelete">Cancel</button>
+      <button class="btn btn-danger" id="confirmDelete">Remove</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Cloudflare Access error modal ─────────────────────────────────────────
+  function showAccessError(message) {
+    document.getElementById('accessErrorMsg').textContent = message;
+    document.getElementById('accessErrorModal').hidden = false;
+  }
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  let items = [];
+  let editingId = null;
+  let pendingDeleteId = null;
+
+  // ── API helpers ───────────────────────────────────────────────────────────
+  async function parseErrorResponse(res) {
+    const text = await res.text().catch(() => '');
+    console.error(`[tinyblog] API error ${res.status} ${res.url}:`, text);
+    try { return JSON.parse(text); } catch { return { error: `HTTP ${res.status}` }; }
+  }
+
+  async function apiFetch(url, options = {}) {
+    const res = await fetch(url, options);
+    if (res.status === 403) {
+      const err = await parseErrorResponse(res);
+      showAccessError(err.error || 'Access denied.');
+    }
+    return res;
+  }
+
+  async function fetchItems() {
+    const res = await apiFetch('/api/wishlist');
+    return res.ok ? res.json() : [];
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function hostOf(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
+  }
+
+  function renderTable() {
+    const container = document.getElementById('itemsContainer');
+    if (items.length === 0) {
+      container.innerHTML = '<p class="empty-state">Your wishlist is empty. Add something above.</p>';
+      return;
+    }
+    container.innerHTML = `
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Link</th>
+            <th>Note</th>
+            <th>Added</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items.map(renderRow).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  function renderRow(item) {
+    const date = new Date(item.created_at).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+    return `
+      <tr data-id="${item.id}">
+        <td><a href="${escHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="post-link">${escHtml(item.title)}</a></td>
+        <td class="muted">${escHtml(hostOf(item.url))}</td>
+        <td class="muted">${item.note ? escHtml(item.note) : '—'}</td>
+        <td class="muted">${date}</td>
+        <td class="actions-cell">
+          <button class="btn btn-sm btn-outline" onclick="startEdit(${item.id})" aria-label="Edit">
+            <!-- lucide: pencil -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+          </button>
+          <button class="btn btn-sm btn-danger" onclick="openDeleteModal(${item.id})" aria-label="Remove">
+            <!-- lucide: trash-2 -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          </button>
+        </td>
+      </tr>`;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Form: add / edit ──────────────────────────────────────────────────────
+  const form        = document.getElementById('itemForm');
+  const titleInput  = document.getElementById('titleInput');
+  const urlInput    = document.getElementById('urlInput');
+  const noteInput   = document.getElementById('noteInput');
+  const submitBtn   = document.getElementById('submitBtn');
+  const cancelBtn   = document.getElementById('cancelEditBtn');
+  const formTitle   = document.getElementById('formTitle');
+
+  function resetForm() {
+    editingId = null;
+    form.reset();
+    formTitle.textContent = 'Add item';
+    submitBtn.textContent = 'Add to wishlist';
+    cancelBtn.hidden = true;
+  }
+
+  function startEdit(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    editingId = id;
+    titleInput.value = item.title;
+    urlInput.value   = item.url;
+    noteInput.value  = item.note || '';
+    formTitle.textContent = 'Edit item';
+    submitBtn.textContent = 'Save changes';
+    cancelBtn.hidden = false;
+    titleInput.focus();
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  cancelBtn.addEventListener('click', resetForm);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      title: titleInput.value.trim(),
+      url:   urlInput.value.trim(),
+      note:  noteInput.value.trim(),
+    };
+    if (!payload.title || !payload.url) return;
+
+    submitBtn.disabled = true;
+    const res = await apiFetch(editingId ? `/api/wishlist/${editingId}` : '/api/wishlist', {
+      method: editingId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    submitBtn.disabled = false;
+
+    if (!res.ok) {
+      const err = await parseErrorResponse(res);
+      showToast(err.error || 'Save failed', 'error');
+      return;
+    }
+
+    showToast(editingId ? 'Item updated' : 'Item added', 'success');
+    resetForm();
+    items = await fetchItems();
+    renderTable();
+  });
+
+  // ── Delete ────────────────────────────────────────────────────────────────
+  function openDeleteModal(id) {
+    pendingDeleteId = id;
+    document.getElementById('deleteModal').hidden = false;
+  }
+
+  document.getElementById('cancelDelete').addEventListener('click', () => {
+    document.getElementById('deleteModal').hidden = true;
+    pendingDeleteId = null;
+  });
+
+  document.getElementById('confirmDelete').addEventListener('click', async () => {
+    if (!pendingDeleteId) return;
+    const res = await apiFetch(`/api/wishlist/${pendingDeleteId}`, { method: 'DELETE' });
+    document.getElementById('deleteModal').hidden = true;
+    const deletedId = pendingDeleteId;
+    pendingDeleteId = null;
+    if (!res.ok) {
+      const err = await parseErrorResponse(res);
+      showToast(err.error || 'Remove failed', 'error');
+      return;
+    }
+    if (editingId === deletedId) resetForm();
+    showToast('Item removed', 'success');
+    items = await fetchItems();
+    renderTable();
+  });
+
+  document.getElementById('deleteModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      e.currentTarget.hidden = true;
+      pendingDeleteId = null;
+    }
+  });
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast toast-${type} toast-show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('toast-show'), 3000);
+  }
+
+  // ── Boot ──────────────────────────────────────────────────────────────────
+  (async () => {
+    [items] = await Promise.all([
+      fetchItems(),
+      apiFetch('/api/site-config')
+        .then(r => r.ok ? r.json() : null)
+        .then(cfg => { if (cfg?.blog_name) document.getElementById('sidebarLogo').textContent = cfg.blog_name; })
+        .catch(() => {}),
+    ]);
+    renderTable();
+  })();
+</script>
+</body>
+</html>

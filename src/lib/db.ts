@@ -1,4 +1,4 @@
-import type { PostRow, PostWithTags, TagRow, SiteConfig } from '../types.js';
+import type { PostRow, PostWithTags, TagRow, SiteConfig, WishlistItemRow } from '../types.js';
 
 // ── Posts ──────────────────────────────────────────────────────────────────
 
@@ -301,6 +301,82 @@ export async function dbSetSiteConfig(
     }
   }
   if (stmts.length > 0) await db.batch(stmts);
+}
+
+// ── Wishlist ───────────────────────────────────────────────────────────────
+
+/**
+ * Fetch all wishlist items, newest first.
+ * @param db D1 database binding
+ */
+export async function dbGetWishlistItems(db: D1Database): Promise<WishlistItemRow[]> {
+  const { results } = await db
+    .prepare('SELECT * FROM wishlist_items ORDER BY created_at DESC, id DESC')
+    .all<WishlistItemRow>();
+  return results;
+}
+
+/**
+ * Fetch a single wishlist item.
+ * @param db D1 database binding
+ * @param id Wishlist item ID
+ */
+export async function dbGetWishlistItemById(db: D1Database, id: number): Promise<WishlistItemRow | null> {
+  const row = await db
+    .prepare('SELECT * FROM wishlist_items WHERE id = ?')
+    .bind(id)
+    .first<WishlistItemRow>();
+  return row ?? null;
+}
+
+/**
+ * Insert a wishlist item and return its new ID.
+ * @param db   D1 database binding
+ * @param data Title, URL and optional note
+ */
+export async function dbCreateWishlistItem(
+  db: D1Database,
+  data: { title: string; url: string; note?: string },
+): Promise<number> {
+  const result = await db
+    .prepare('INSERT INTO wishlist_items (title, url, note) VALUES (?, ?, ?)')
+    .bind(data.title, data.url, data.note ?? null)
+    .run();
+  return result.meta.last_row_id as number;
+}
+
+/** Allowlisted column names for dbUpdateWishlistItem — prevents SQL injection via dynamic keys. */
+const UPDATABLE_WISHLIST_COLUMNS = new Set(['title', 'url', 'note']);
+
+/**
+ * Update one or more fields of a wishlist item. Always bumps updated_at.
+ * @param db   D1 database binding
+ * @param id   Wishlist item ID
+ * @param data Partial fields to update (note may be null to clear it)
+ */
+export async function dbUpdateWishlistItem(
+  db: D1Database,
+  id: number,
+  data: Partial<{ title: string; url: string; note: string | null }>,
+): Promise<void> {
+  const fields = (Object.keys(data) as Array<keyof typeof data>).filter((f) =>
+    UPDATABLE_WISHLIST_COLUMNS.has(f),
+  );
+  if (fields.length === 0) return;
+
+  const setClauses = [...fields.map((f) => `${f} = ?`), 'updated_at = CURRENT_TIMESTAMP'].join(', ');
+  const values = [...fields.map((f) => data[f] ?? null), id];
+
+  await db.prepare(`UPDATE wishlist_items SET ${setClauses} WHERE id = ?`).bind(...values).run();
+}
+
+/**
+ * Delete a wishlist item.
+ * @param db D1 database binding
+ * @param id Wishlist item ID
+ */
+export async function dbDeleteWishlistItem(db: D1Database, id: number): Promise<void> {
+  await db.prepare('DELETE FROM wishlist_items WHERE id = ?').bind(id).run();
 }
 
 // ── Internal helpers ───────────────────────────────────────────────────────

@@ -59,7 +59,7 @@ Static assets (admin UI, CSS) → Cloudflare Assets binding
 
 **R2** stores all blob content: raw Markdown sources, pre-rendered HTML fragments, uploaded images and files, the header/footer/about templates, and the pre-built RSS cache.
 
-**Cloudflare Assets** serves everything under `public/` (the admin HTML pages and `style.css`) directly from Cloudflare's edge, bypassing the Worker entirely.
+**Cloudflare Assets** serves everything under `public/` (the admin HTML pages, `style.css`, `site.css` and `site.js`) directly from Cloudflare's edge, bypassing the Worker entirely.
 
 ---
 
@@ -83,7 +83,11 @@ migrations/
   0002_published_at_site_config.sql  # Adds published_at, site_config table
   0003_site_url.sql                  # Adds site_url to site_config
 public/
-  style.css         # Shared stylesheet (public blog + admin)
+  style.css         # Admin stylesheet
+  site.css          # Public blog stylesheet (see DESIGN.md)
+  site.js           # Hero ribbon, headline lens, scroll drift
+  notfound.js       # 404 page flashlight
+  fonts/            # Self-hosted Figtree (figtree.css + woff2)
   robots.txt        # Disallows /admin/ from crawlers
   admin/
     index.html      # Post list — filter tabs, publish/unpublish, delete

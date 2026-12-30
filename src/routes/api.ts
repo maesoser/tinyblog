@@ -1,6 +1,14 @@
 import { Hono } from 'hono';
 import { jwtVerify, createRemoteJWKSet } from 'jose';
-import type { Env, CreatePostBody, UpdatePostBody, TemplatesBody, SiteConfigBody } from '../types.js';
+import type {
+  Env,
+  CreatePostBody,
+  UpdatePostBody,
+  TemplatesBody,
+  SiteConfigBody,
+  CreateWishlistItemBody,
+  UpdateWishlistItemBody,
+} from '../types.js';
 import { r2Keys } from '../types.js';
 import {
   dbGetAllPosts,
@@ -15,6 +23,11 @@ import {
   dbGetSiteConfig,
   dbSetSiteConfig,
   dbPruneOrphanedTags,
+  dbGetWishlistItems,
+  dbGetWishlistItemById,
+  dbCreateWishlistItem,
+  dbUpdateWishlistItem,
+  dbDeleteWishlistItem,
 } from '../lib/db.js';
 import { r2GetText, r2PutText, r2PutBinary, r2Delete, r2ListKeys } from '../lib/r2.js';
 import { renderMarkdown } from '../lib/markdown.js';
@@ -471,6 +484,102 @@ api.put('/site-config', async (c) => {
   // Re-build RSS cache with updated config (new site_url may affect feed URLs)
   c.executionCtx.waitUntil(invalidateRssCache(c.env));
 
+  return c.json({ success: true });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Wishlist — GET/POST /api/wishlist, PUT/DELETE /api/wishlist/:id
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Validate and normalise a wishlist product URL. Only http(s) is accepted so
+ * the public page never renders javascript: or other unsafe schemes.
+ * @param raw User-supplied URL string
+ * @returns Normalised URL string, or null if invalid
+ */
+function normaliseWishlistUrl(raw: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+  return parsed.toString();
+}
+
+api.get('/wishlist', async (c) => {
+  const items = await dbGetWishlistItems(c.env.DB);
+  return c.json(items);
+});
+
+api.post('/wishlist', async (c) => {
+  let body: CreateWishlistItemBody;
+  try {
+    body = await c.req.json<CreateWishlistItemBody>();
+  } catch {
+    return c.json({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const title = body.title?.trim();
+  if (!title) return c.json({ error: 'title is required' }, 400);
+
+  if (!body.url?.trim()) return c.json({ error: 'url is required' }, 400);
+  const url = normaliseWishlistUrl(body.url);
+  if (!url) return c.json({ error: 'url must be a valid http(s) URL' }, 400);
+
+  const note = body.note?.trim() || undefined;
+
+  const id = await dbCreateWishlistItem(c.env.DB, { title, url, note });
+  const item = await dbGetWishlistItemById(c.env.DB, id);
+  return c.json(item, 201);
+});
+
+api.put('/wishlist/:id', async (c) => {
+  const id = Number(c.req.param('id'));
+  if (isNaN(id)) return c.json({ error: 'Invalid id' }, 400);
+
+  const existing = await dbGetWishlistItemById(c.env.DB, id);
+  if (!existing) return c.json({ error: 'Not found' }, 404);
+
+  let body: UpdateWishlistItemBody;
+  try {
+    body = await c.req.json<UpdateWishlistItemBody>();
+  } catch {
+    return c.json({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const updates: Partial<{ title: string; url: string; note: string | null }> = {};
+
+  if (body.title !== undefined) {
+    const title = body.title.trim();
+    if (!title) return c.json({ error: 'title cannot be empty' }, 400);
+    updates.title = title;
+  }
+
+  if (body.url !== undefined) {
+    const url = normaliseWishlistUrl(body.url);
+    if (!url) return c.json({ error: 'url must be a valid http(s) URL' }, 400);
+    updates.url = url;
+  }
+
+  if (body.note !== undefined) {
+    updates.note = body.note?.trim() || null;
+  }
+
+  await dbUpdateWishlistItem(c.env.DB, id, updates);
+  const item = await dbGetWishlistItemById(c.env.DB, id);
+  return c.json(item);
+});
+
+api.delete('/wishlist/:id', async (c) => {
+  const id = Number(c.req.param('id'));
+  if (isNaN(id)) return c.json({ error: 'Invalid id' }, 400);
+
+  const existing = await dbGetWishlistItemById(c.env.DB, id);
+  if (!existing) return c.json({ error: 'Not found' }, 404);
+
+  await dbDeleteWishlistItem(c.env.DB, id);
   return c.json({ success: true });
 });
 

@@ -39,6 +39,15 @@ export interface PostWithTags extends PostRow {
   tags: string[];
 }
 
+export interface WishlistItemRow {
+  id: number;
+  title: string;
+  url: string;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SiteConfig {
   blog_name: string;
   blog_tagline: string;
@@ -77,6 +86,18 @@ export interface TemplatesBody {
   header?: string;
   footer?: string;
   aboutMd?: string;
+}
+
+export interface CreateWishlistItemBody {
+  title: string;
+  url: string;
+  note?: string;
+}
+
+export interface UpdateWishlistItemBody {
+  title?: string;
+  url?: string;
+  note?: string | null;
 }
 
 export interface SiteConfigBody {

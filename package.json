@@ -7,8 +7,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc",
-    "db:migrate:local": "wrangler d1 execute tinyblog-db --local --file=./migrations/0001_schema.sql && wrangler d1 execute tinyblog-db --local --file=./migrations/0002_published_at_site_config.sql && wrangler d1 execute tinyblog-db --local --file=./migrations/0003_site_url.sql",
-    "db:migrate:remote": "wrangler d1 execute tinyblog-db --remote --file=./migrations/0001_schema.sql && wrangler d1 execute tinyblog-db --remote --file=./migrations/0002_published_at_site_config.sql && wrangler d1 execute tinyblog-db --remote --file=./migrations/0003_site_url.sql"
+    "db:migrate:local": "wrangler d1 execute tinyblog-db --local --file=./migrations/0001_schema.sql && wrangler d1 execute tinyblog-db --local --file=./migrations/0002_published_at_site_config.sql && wrangler d1 execute tinyblog-db --local --file=./migrations/0003_site_url.sql && wrangler d1 execute tinyblog-db --local --file=./migrations/0004_wishlist.sql",
+    "db:migrate:remote": "wrangler d1 execute tinyblog-db --remote --file=./migrations/0001_schema.sql && wrangler d1 execute tinyblog-db --remote --file=./migrations/0002_published_at_site_config.sql && wrangler d1 execute tinyblog-db --remote --file=./migrations/0003_site_url.sql && wrangler d1 execute tinyblog-db --remote --file=./migrations/0004_wishlist.sql"
   },
   "keywords": [],
   "author": "",

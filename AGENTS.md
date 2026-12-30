@@ -72,7 +72,10 @@ src/
 migrations/
   0001_schema.sql   # D1 schema — posts, tags, post_tags tables
   0002_published_at_site_config.sql  # Adds published_at to posts; adds site_config table
-public/             # Static assets (style.css, admin HTML pages, robots.txt)
+  0003_site_url.sql                  # Seeds site_url in site_config
+  0004_wishlist.sql                  # Adds wishlist_items table
+public/             # Static assets (site.css + site.js + notfound.js for the public blog, style.css for admin, fonts/ for self-hosted Figtree, admin HTML pages, robots.txt)
+DESIGN.md           # Design system for the public blog ("Night"): colors, type, spacing, motion. Read before changing public styles.
 wrangler.jsonc      # Wrangler config (bindings: ASSETS, DB, BUCKET)
 tsconfig.json       # TypeScript config
 ```
@@ -93,6 +96,16 @@ tsconfig.json       # TypeScript config
 
 ### `tags` / `post_tags`
 Many-to-many join. Tags are case-insensitive (`COLLATE NOCASE`).
+
+### `wishlist_items`
+| Column | Notes |
+|---|---|
+| `id` | PK autoincrement |
+| `title`, `url` | Product name and store link; `url` must be http(s) (validated in the API) |
+| `note` | Optional free text, nullable |
+| `created_at`, `updated_at` | Timestamps; public/admin lists order by `created_at DESC` |
+
+Managed from `/admin/wishlist.html` via `GET/POST /api/wishlist` and `PUT/DELETE /api/wishlist/:id`; rendered publicly at `GET /wishlist`.
 
 ### `site_config`
 Key/value table (`key TEXT PRIMARY KEY, value TEXT`). Current keys:
